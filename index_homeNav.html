@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meal Entry System - Abid</title>
+    <!-- Google Font -->
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome for sleek icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <!-- <link rel="stylesheet" href="index-v3.css" />
+    <script defer src="index-v3.js"></script> -->
+    <style>
+      /* --- STATIC COLOR PALETTE & MATERIAL STYLES --- */
+      :root {
+        --primary-color: #1a73e8; /* Google Blue */
+        --primary-dark: #0f4c9c;
+        --secondary-color: #00bcd4; /* Teal Accent */
+        --success-color: #38a169;
+        --text-dark: #202124;
+        --text-light: #ffffff;
+        --bg-main: #f4f4f9; /* Static light gray background */
+        --bg-card: #ffffff; /* Static white card background */
+        --bg-accent-light: #eaf1fb; /* Very light blue for inner containers */
+        --shadow-elevation: 0 4px 12px rgba(0, 0, 0, 0.1),
+          0 1px 4px rgba(0, 0, 0, 0.06);
+        --transition-speed: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --focus-ring: 0 0 0 3px rgba(26, 115, 232, 0.4);
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Source Sans 3", sans-serif;
+      }
+
+      body {
+        background: var(--bg-main); /* Solid, static light background */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        /* padding: 2rem 1rem; */
+        line-height: 1.6;
+        color: var(--text-dark);
+      }
+
+      /* Main Card Container - Solid White */
+      .app-container {
+        background: var(--bg-card); /* Solid white */
+        backdrop-filter: none; /* Removed */
+        -webkit-backdrop-filter: none; /* Removed */
+        border-radius: 12px; /* Tighter radius for material feel */
+        border: none; /* Removed frosted border */
+        box-shadow: var(--shadow-elevation);
+        padding: 3rem;
+        width: 100%;
+        max-width: 550px;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+        transition: transform var(--transition-speed),
+          box-shadow var(--transition-speed);
+      }
+
+      .app-container:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15), 0 2px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Header */
+      .app-header {
+        text-align: center;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .main-heading {
+        font-size: 2.5rem;
+        font-weight: 900;
+        color: var(--primary-dark);
+        margin-bottom: 0.25rem;
+        letter-spacing: -1px;
+      }
+
+      .year-display {
+        font-size: 1.1rem;
+        color: #5f6368;
+        font-weight: 600;
+      }
+
+      .header-icon {
+        color: var(--primary-color);
+        margin-right: 10px;
+      }
+
+      /* Form Grouping and Inputs */
+      .data-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .form-label {
+        font-weight: 700;
+        color: var(--primary-dark);
+        font-size: 1rem;
+        margin-left: 0.5rem;
+      }
+
+      /* Custom Select Styling */
+      .custom-select-wrapper {
+        position: relative;
+      }
+
+      .form-select {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 1px solid #ddd; /* Solid border */
+        border-radius: 8px; /* Slightly smaller radius for inputs */
+        font-size: 1rem;
+        color: var(--text-dark);
+        background-color: var(--bg-card); /* Solid white */
+        transition: border-color var(--transition-speed),
+          box-shadow var(--transition-speed);
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .form-select:focus {
+        border-color: var(--primary-color);
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+
+      /* Custom Arrow for Select */
+      .custom-select-wrapper::after {
+        content: "\f0d7";
+        font-family: "Font Awesome 5 Free";
+        font-weight: 900;
+        position: absolute;
+        top: 50%;
+        right: 1.25rem;
+        transform: translateY(-50%);
+        color: var(--primary-color);
+        pointer-events: none;
+        font-size: 1rem;
+        transition: transform var(--transition-speed);
+      }
+
+      .form-select:focus + .custom-select-wrapper::after {
+        transform: translateY(-50%) rotate(180deg);
+      }
+
+      .meal-options-box {
+        background: var(--bg-accent-light); /* Static light blue background */
+        padding: 2rem;
+        border-radius: 12px;
+        border: 3px solid #d4e3f8; /* Solid subtle border */
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* Very light shadow */
+      }
+
+      .meal-box-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        text-align: center;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Buttons */
+      .custom-button {
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        transition: all var(--transition-speed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      /* Submit Button Style */
+      .submit-button {
+        background: var(--primary-color);
+        color: var(--text-light);
+      }
+
+      .submit-button:hover:not(:disabled) {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+      }
+
+      .submit-button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      .submit-button:disabled,
+      .report-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      /* Report Section */
+      .report-section {
+        border-top: 1px solid #e0e0e0;
+        padding-top: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .report-heading {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        text-align: center;
+      }
+
+      .report-buttons-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      /* Report Button Styles */
+      .report-button {
+        background-color: var(--secondary-color);
+        color: var(--text-light);
+        box-shadow: 0 4px 12px rgba(0, 188, 212, 0.4);
+      }
+
+      .report-button-purple {
+        background-color: #8b5cf6;
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+      }
+
+      .report-button:hover:not(:disabled) {
+        background-color: #008c9e;
+        transform: translateY(-2px);
+      }
+      .report-button-purple:hover:not(:disabled) {
+        background-color: #7c3aed;
+        transform: translateY(-2px);
+      }
+
+      /* Report Content Container (Clean Box) */
+      .report-content-container {
+        background: var(--bg-card); /* Solid white */
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        border: 1px solid #eee; /* Light solid border */
+        display: none;
+        max-height: 0;
+        opacity: 0;
+        transition: max-height 0.6s ease-in-out, opacity 0.6s ease-in-out,
+          padding 0.6s ease-in-out;
+        overflow: hidden;
+        margin-top: 0.5rem;
+      }
+
+      .report-content-container.show {
+        display: block;
+        max-height: 450px;
+        opacity: 1;
+        padding: 1.5rem;
+      }
+
+      .report-content-container h3 {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        text-align: center;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid rgba(26, 115, 232, 0.1);
+      }
+
+      .report-content {
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 5px;
+      }
+
+      /* Table Styles */
+      .report-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+        font-size: 0.95rem;
+      }
+
+      .report-table-header {
+        background-color: var(--primary-color);
+        color: var(--text-light);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .report-table-header th {
+        padding: 0.8rem;
+        text-align: left;
+        font-weight: 700;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      /* Individual Header cell border radius fix */
+      .report-table-header th:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+      }
+      .report-table-header th:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+
+      .report-table-row {
+        background-color: #fcfcfc;
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .report-table-row:hover {
+        transform: scale(1.005);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .report-table-cell {
+        padding: 1rem 0.8rem;
+        color: var(--text-dark);
+      }
+      .report-table-row td:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+      }
+      .report-table-row td:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+
+      /* Visual status for "Enough" column */
+      .status-badge {
+        display: inline-block;
+        padding: 0.3em 0.7em;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.85em;
+        color: var(--text-light);
+        text-transform: uppercase;
+      }
+      .status-yes {
+        background-color: var(--success-color);
+      }
+      .status-no {
+        background-color: #dc3545;
+      }
+      .status-n_a {
+        background-color: #6c757d;
+      }
+
+      /* Manager Info & Notice */
+      .info-box {
+        margin-top: 2rem;
+        padding: 2rem;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e0e0e0;
+      }
+
+      .manager-info-box {
+        background: #f0f0f8; /* Static light blue-gray */
+      }
+
+      .manager-info-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--primary-dark);
+        margin-bottom: 1rem;
+      }
+
+      .manager-info-item {
+        color: #5f6368;
+        font-size: 1.05rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+        margin: 0.6rem 0;
+      }
+      .manager-info-item i {
+        color: var(--primary-color);
+        font-size: 1.2rem;
+      }
+
+      .notice-box {
+        background: #fff8e1; /* Static soft yellow */
+      }
+      .notice-box h4 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #fbbc05; /* Google Yellow */
+        margin-bottom: 0.75rem;
+      }
+      .notice-box p {
+        color: #555;
+        font-style: italic;
+      }
+
+      /* Loading and Messages */
+      .spinner-container {
+        display: none;
+      }
+      .spinner {
+        border: 4px solid rgba(255, 255, 255, 0.4);
+        border-top: 4px solid var(--text-light);
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+      }
+      .spinner-container.show {
+        display: inline-block;
+      }
+
+      .message-box {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1000;
+        padding: 1rem 2rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        display: none;
+        text-align: center;
+        font-weight: 700;
+        animation: slideUp 0.5s ease-out;
+        min-width: 320px;
+        background-color: var(--bg-card);
+      }
+      .message-box.show {
+        display: block;
+      }
+      .message-box-error {
+        border: 2px solid #dc3545;
+        color: #dc3545;
+      }
+      .message-box-success {
+        border: 2px solid var(--primary-color);
+        color: var(--primary-color);
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 50px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 600px) {
+        .app-container {
+          padding: 2rem 1.5rem;
+          gap: 2rem;
+          border-radius: 10px;
+        }
+        .main-heading {
+          font-size: 2rem;
+        }
+        .meal-options-box,
+        .info-box {
+          padding: 1.5rem;
+        }
+        .custom-button {
+          font-size: 1rem;
+          padding: 0.85rem 1.5rem;
+        }
+        .report-table-cell {
+          padding: 0.8rem 0.5rem;
+        }
+      }
+
+      /* ABID CUSTOME DESIGN [place it end to the doc if u place it in a css file*/
+      .display-none-byAbid {
+        display: none;
+        opacity: 0;
+      }
+      /* =================== */
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- <p id="localStorageNAME">HHH</p> -->
+      <!-- <header class="app-header">
+        <h1 class="main-heading">
+          <i class="fas fa-database header-icon"></i>
+          Meal Entry System
+        </h1>
+         <h2 id="yearName" class="year-display"></h2> ////// make it comment
+      </header> -->
+
+      <form id="dataEntryForm" class="data-form">
+        <div class="form-group">
+          <label for="name" class="form-label">Select User</label>
+          <div class="custom-select-wrapper">
+            <select id="name" name="name" required class="form-select">
+              <option value="" disabled selected>Select Your Name</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="meal-options-box">
+          <!-- <h3 class="meal-box-title">Meal Selection</h3> -->
+          <div class="form-group display-none-byAbid">
+            <label for="mealOptions" class="form-label"
+              >Today's Meal (Breakfast)</label
+            >
+            <div class="custom-select-wrapper">
+              <select id="mealOptions" name="meal" required class="form-select">
+                <option value="" disabled selected>Select Meal</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="nextDayMealOptions" class="form-label"
+              >Next Day's Meal (Dinner)</label
+            >
+            <div class="custom-select-wrapper">
+              <select
+                id="nextDayMealOptions"
+                name="nextDay"
+                required
+                class="form-select"
+              >
+                <option value="" disabled selected>Select Meal</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="submitBtn"
+          class="custom-button submit-button"
+        >
+          <i class="fas fa-check"></i>
+          <span>Submit Entry</span>
+          <span class="spinner-container hidden">
+            <div class="spinner"></div>
+          </span>
+        </button>
+      </form>
+
+      <div class="report-section">
+        <!-- <h2 class="report-heading">Daily and Total Reports</h2> -->
+        <div class="report-buttons-group">
+          <button
+            id="todayReportBtn"
+            class="custom-button report-button button-text"
+          >
+            <span>Today's Daily Entries</span>
+            <span class="spinner-container hidden">
+              <div class="spinner"></div>
+            </span>
+          </button>
+          <div id="todayReportContainer" class="report-content-container">
+            <h3>Today's Entry List</h3>
+            <div
+              id="todayReportContent"
+              class="report-content scroll-container"
+            >
+              <!-- Report content will be injected here -->
+            </div>
+          </div>
+        </div>
+        <div class="report-buttons-group display-none-byAbid">
+          <button
+            id="mealReportBtn"
+            class="custom-button report-button report-button-purple button-text"
+          >
+            <span>Total Mess Report</span>
+            <span class="spinner-container hidden">
+              <div class="spinner"></div>
+            </span>
+          </button>
+          <div id="mealReportContainer" class="report-content-container">
+            <h3>Monthly/Total Meal Report</h3>
+            <div id="mealReportContent" class="report-content scroll-container">
+              <!-- Report content will be injected here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box manager-info-box">
+        <h3 class="manager-info-title">
+          <i class="fas fa-user-tie"></i>
+          Manager Information
+        </h3>
+        <div class="manager-info-details">
+          <p class="manager-info-item">
+            <i class="fas fa-user"></i>
+            <span id="yearName">
+              <!-- Manager Name Will Show here (instead of YearName***) -->
+            </span>
+          </p>
+          <p class="manager-info-item">
+            <i class="fas fa-phone"></i>
+            <span id="noticeText">
+              <!-- Manager Phone/Other info will show here (instead of Notice Txt) -->
+            </span>
+          </p>
+          <!-- <p class="manager-info-item" id="userIdDisplay">
+            <i class="fas fa-id-card-clip"></i>
+            <span>User ID: Not available (Using dummy data)</span>
+          </p> -->
+        </div>
+      </div>
+    </div>
+
+    <div id="messageBox" class="message-box">
+      <p id="messageText"></p>
+    </div>
+    <script>
+      // NOTE: This URL must be replaced with your deployed Google Apps Script Web App URL
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbytTjLwBjsF02oCylEpS279TVCw4pxmRg_6xygzb9jClirQHwJMBZW-HfLe1fD5QOh5/exec";
+      const form = document.getElementById("dataEntryForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const todayReportBtn = document.getElementById("todayReportBtn");
+      const mealReportBtn = document.getElementById("mealReportBtn");
+      const todayReportContainer = document.getElementById(
+        "todayReportContainer"
+      );
+      const todayReportContent = document.getElementById("todayReportContent");
+      const mealReportContainer = document.getElementById(
+        "mealReportContainer"
+      );
+      const mealReportContent = document.getElementById("mealReportContent");
+      const messageBox = document.getElementById("messageBox");
+      const messageText = document.getElementById("messageText");
+      const nameSelect = document.getElementById("name");
+      const mealOptionsSelect = document.getElementById("mealOptions");
+      const nextDayMealOptionsSelect =
+        document.getElementById("nextDayMealOptions");
+      const yearNameElement = document.getElementById("yearName");
+      const noticeTextElement = document.getElementById("noticeText");
+
+      ///////////////////////////////////////////
+      // document.addEventListener("DOMContentLoaded", (event) => {
+      //   // 1. Get the name from localStorage
+      //   const storedName = localStorage.getItem("usrNameAbid"); // Assuming the key you used is 'name'
+      //   console.log(typeof storedName);
+      //   // 2. Find the paragraph element
+      //   const nameDisplayElement = document.getElementById("HHH");
+
+      //   // 3. Check if the name exists and the element was found
+      //   if (storedName && nameDisplayElement) {
+      //     // 4. Update the paragraph's content
+      //     nameDisplayElement.textContent = "Welcome back, " + storedName + "!";
+      //   } else if (nameDisplayElement) {
+      //     // Optional: Handle the case where the name isn't in localStorage
+      //     nameDisplayElement.textContent = "Welcome! Please log in.";
+      //   }
+      // });
+
+      //////////////////////////////////////////////////
+
+      // 1. Get the name from localStorage
+      const storedName = localStorage.getItem("usrNameAbid"); // Assuming the key you used is 'name'
+      /*
+      // 2. Find the paragraph element
+      const nameDisplayElement = document.getElementById("HHH");
+
+      // 3. Check if the name exists and the element was found
+      if (storedName && nameDisplayElement) {
+        // 4. Update the paragraph's content
+        nameDisplayElement.textContent = "Welcome back, " + storedName + "!";
+      } else if (nameDisplayElement) {
+        // Optional: Handle the case where the name isn't in localStorage
+        nameDisplayElement.textContent = "Welcome! Please log in.";
+      }
+*/
+      /////////////////////////////////////////////
+      // Helper function to handle the visibility of report containers
+      function toggleReportContainer(container, show) {
+        if (show) {
+          // Ensure we hide the other container when showing one
+          if (container === todayReportContainer) {
+            toggleReportContainer(mealReportContainer, false);
+          } else if (container === mealReportContainer) {
+            toggleReportContainer(todayReportContainer, false);
+          }
+
+          container.style.display = "block";
+          setTimeout(() => {
+            container.classList.add("show");
+          }, 10);
+        } else {
+          container.classList.remove("show");
+          // Wait for the transition to finish before setting display to none
+          setTimeout(() => {
+            container.style.display = "none";
+          }, 600); // Should match transition-speed
+        }
+      }
+
+      // Function to show a message (moved to bottom for better user focus)
+      function showMessage(text, isError = false) {
+        // Clear any existing timeout to prevent overlap
+        clearTimeout(window.messageTimeout);
+
+        messageText.textContent = text;
+        messageBox.className =
+          "message-box show " +
+          (isError ? "message-box-error" : "message-box-success");
+
+        window.messageTimeout = setTimeout(() => {
+          messageBox.classList.remove("show");
+        }, 3500);
+      }
+
+      // Function to set loading state for buttons
+      function setButtonLoadingState(button, isLoading) {
+        // Find the text and spinner based on class
+        const buttonText = button.querySelector("span:not(.spinner-container)");
+        const spinnerContainer = button.querySelector(".spinner-container");
+
+        if (buttonText) {
+          buttonText.style.display = isLoading ? "none" : "inline";
+        }
+        spinnerContainer.classList.toggle("show", isLoading);
+
+        button.disabled = isLoading;
+      }
+
+      // Function to load initial data (names, meal options, year, and notice)
+      async function loadInitialData() {
+        try {
+          // Set a basic loading message for initial load
+          showMessage("Loading initial configuration data...", false);
+
+          const response = await fetch(`${SCRIPT_URL}?action=getInitialData`);
+          const result = await response.json();
+          // console.log("Initial Data Response:", result);
+          if (result.status === "success") {
+            // Populate names dropdown
+            nameSelect.innerHTML =
+              '<option value="" disabled selected>Select Your Name</option>';
+            if (result.names) {
+              result.names.forEach((name) => {
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                nameSelect.appendChild(option);
+              });
+            }
+            // Populate today's meal dropdown
+            // mealOptionsSelect.innerHTML =
+            //   '<option value="555" selected>Select Meal</option>';
+
+            // ALTERNATE SYNTAX using + operator
+            // mealOptionsSelect.innerHTML =
+            //   '<option value="' +
+            //   storedName +
+            //   '" selected>Select Meal</option>';
+
+            ////////////////////
+            mealOptionsSelect.innerHTML = `<option value="${storedName}" selected>Select Meal</option>`;
+
+            if (result.meals) {
+              result.meals.forEach((meal) => {
+                const option = document.createElement("option");
+                option.value = meal;
+                option.textContent = meal;
+                mealOptionsSelect.appendChild(option);
+              });
+            }
+            // Populate next day's meal dropdown
+            nextDayMealOptionsSelect.innerHTML =
+              '<option value="" disabled selected>Select Meal</option>';
+            if (result.nextDayMeals) {
+              result.nextDayMeals.forEach((meal) => {
+                const option = document.createElement("option");
+                option.value = meal;
+                option.textContent = meal;
+                nextDayMealOptionsSelect.appendChild(option);
+              });
+            }
+
+            // Populate year and notice text
+            if (result.yearName) {
+              yearNameElement.textContent = result.yearName;
+            }
+            if (result.noticeText) {
+              noticeTextElement.textContent = result.noticeText;
+            }
+            showMessage(
+              "Configuration loaded successfully. Ready for entry!",
+              false
+            );
+          } else {
+            showMessage(
+              "Failed to load configuration data. Check the script URL or sheet.",
+              true
+            );
+            console.error("Initial data loading failed:", result.message);
+          }
+        } catch (error) {
+          showMessage(
+            "Connection error. Please ensure the Google Apps Script is deployed and accessible.",
+            true
+          );
+          console.error("Error during initial data loading:", error);
+        }
+      }
+      // Load data on page load
+      document.addEventListener("DOMContentLoaded", loadInitialData);
+
+      // Form submission handler
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        setButtonLoadingState(submitBtn, true);
+        showMessage("Submitting data...", false);
+
+        const formData = new FormData(form);
+        const data = {};
+        for (let [key, value] of formData.entries()) {
+          data[key] = value;
+        }
+
+        try {
+          const maxRetries = 3;
+          let response;
+          for (let i = 0; i < maxRetries; i++) {
+            try {
+              response = await fetch(SCRIPT_URL, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: new URLSearchParams(data).toString(),
+              });
+              if (response.ok) break;
+              if (i < maxRetries - 1) {
+                await new Promise((resolve) =>
+                  setTimeout(resolve, Math.pow(2, i) * 1000)
+                );
+              }
+            } catch (fetchError) {
+              if (i < maxRetries - 1) {
+                await new Promise((resolve) =>
+                  setTimeout(resolve, Math.pow(2, i) * 1000)
+                );
+              } else {
+                throw fetchError;
+              }
+            }
+          }
+
+          if (!response || !response.ok) {
+            throw new Error("API call failed after retries.");
+          }
+
+          const result = await response.json();
+          console.log("Submission Response:", result);
+
+          if (result.status === "success") {
+            showMessage(
+              "Entry saved! Thanks for updating your meal preference.",
+              false
+            );
+            form.reset();
+            // Optional: Re-fetch initial data to ensure dropdowns are reset/updated
+            await loadInitialData();
+          } else {
+            showMessage(
+              `Submission failed: ${
+                result.message || "Unknown error. Check console."
+              }`,
+              true
+            );
+            console.error("Submission failed:", result.message);
+          }
+        } catch (error) {
+          showMessage(
+            "A critical error occurred. Check script URL or network.",
+            true
+          );
+          console.error("Error during submission:", error);
+        } finally {
+          setButtonLoadingState(submitBtn, false);
+        }
+      });
+
+      // Function to render report data
+      function renderReport(
+        MainData,
+        reportContainer,
+        reportContent,
+        reportType
+      ) {
+        // Hide the original submitter name by ABID
+        console.log(MainData);
+
+        let data = MainData.map((item) => {
+          // For each inner array (item), we return a new array
+          // containing only the first element (index 0, the name)
+          // and the third element (index 2, the second number).
+          return [item[0], item[2]];
+        });
+
+        console.log(data);
+        //////////////////////
+        reportContent.innerHTML = "";
+        if (data.length === 0) {
+          reportContent.innerHTML = `<p style="text-align:center; color:#5f6368; padding:1.5rem; font-style:italic;">No entries found for this report.</p>`;
+          toggleReportContainer(reportContainer, true);
+          return;
+        }
+
+        const table = document.createElement("table");
+        table.className = "report-table";
+
+        // Determine headers based on report type
+        let headers;
+        if (reportType === "today") {
+          // headers = ["User", "Today's Meal", "Next Day's Meal"];
+          headers = ["User", "Next Day's Meal"];
+        } else {
+          // 'meal' report
+          headers = ["Name", "Given Taka", "Total Meal", "Status"];
+        }
+
+        // Table Header
+        const thead = document.createElement("thead");
+        thead.className = "report-table-header";
+        const headerRow = thead.insertRow();
+        headers.forEach((headerText) => {
+          const th = document.createElement("th");
+          th.textContent = headerText;
+          headerRow.appendChild(th);
+        });
+        table.appendChild(thead);
+
+        // Table Body
+        const tbody = document.createElement("tbody");
+        data.forEach((row) => {
+          const tr = tbody.insertRow();
+          tr.className = "report-table-row";
+
+          row.forEach((cellData, index) => {
+            const td = tr.insertCell();
+            td.className = "report-table-cell";
+
+            // Check if it's the 'Status' column in the meal report (index 3)
+            if (reportType === "meal" && index === 3) {
+              // Apply visual badge styling for the last column (Status/Enough)
+              let badgeClass = "status-n_a";
+              if (String(cellData).toLowerCase() === "yes") {
+                badgeClass = "status-yes";
+              } else if (String(cellData).toLowerCase() === "no") {
+                badgeClass = "status-no";
+              }
+
+              td.innerHTML = `<span class="status-badge ${badgeClass}">${cellData}</span>`;
+            } else {
+              td.textContent = cellData;
+            }
+          });
+        });
+        table.appendChild(tbody);
+        reportContent.appendChild(table);
+        toggleReportContainer(reportContainer, true);
+      }
+
+      // Fetch today's entries
+      todayReportBtn.addEventListener("click", async () => {
+        const button = todayReportBtn;
+
+        // Toggle logic: If visible, hide it.
+        const isVisible = todayReportContainer.classList.contains("show");
+        if (isVisible) {
+          toggleReportContainer(todayReportContainer, false);
+          showMessage("Today's entries report closed.", false);
+          return;
+        }
+
+        setButtonLoadingState(button, true);
+        showMessage("Fetching today's entries...", false);
+
+        try {
+          const response = await fetch(`${SCRIPT_URL}?action=getTodayEntries`);
+          const data = await response.json();
+          console.log("Today's Report Data:", data);
+
+          if (data.status === "success") {
+            renderReport(
+              data.data,
+              todayReportContainer,
+              todayReportContent,
+              "today"
+            );
+            showMessage(`Loaded ${data.data.length} entries for today.`, false);
+          } else {
+            // renderReport([], todayReportContainer, todayReportContent, "today");
+            renderReport([], todayReportContainer, "today");
+            showMessage("Daily data failed to load. Try again.", true);
+            console.error("Daily data retrieval failed:", data.message);
+          }
+        } catch (error) {
+          showMessage(
+            "An error occurred. Check the script URL or network connection.",
+            true
+          );
+          console.error("Error during data retrieval:", error);
+        } finally {
+          setButtonLoadingState(button, false);
+        }
+      });
+
+      // Fetch meal reports
+      mealReportBtn.addEventListener("click", async () => {
+        const button = mealReportBtn;
+
+        // Toggle logic: If visible, hide it.
+        const isVisible = mealReportContainer.classList.contains("show");
+        if (isVisible) {
+          toggleReportContainer(mealReportContainer, false);
+          showMessage("Total mess report closed.", false);
+          return;
+        }
+
+        setButtonLoadingState(button, true);
+        showMessage("Generating total meal report...", false);
+
+        try {
+          const response = await fetch(`${SCRIPT_URL}?action=getMealReports`);
+          const data = await response.json();
+          console.log("Meal Report Data:", data);
+
+          if (data.status === "success") {
+            renderReport(
+              data.data,
+              mealReportContainer,
+              mealReportContent,
+              "meal"
+            );
+            showMessage(
+              `Loaded ${data.data.length} user records for the total report.`,
+              false
+            );
+          } else {
+            renderReport([], mealReportContainer, mealReportContent, "meal");
+            showMessage("Total meal report failed to load. Try again.", true);
+            console.error("Data retrieval failed:", data.message);
+          }
+        } catch (error) {
+          showMessage(
+            "An error occurred. Check the script URL or network connection.",
+            true
+          );
+          console.error("Error during data retrieval:", error);
+        } finally {
+          setButtonLoadingState(button, false);
+        }
+      });
+    </script>
+  </body>
+</html>
